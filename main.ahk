@@ -19,6 +19,7 @@ SetTitleMatchMode "RegEx"
 #Include <secret> ; Any scripts that contain sensitive information. Not included in the repo.
 #Include <excel> ; Excel hotkeys
 #Include <rename> ; Advanced Renamer integration
+#Include <peek> ; Open selected files in Zen Browser
 
 /*
 Some notes on hotkey modifier symbols

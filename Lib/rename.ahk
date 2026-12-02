@@ -70,4 +70,3 @@ ProcessFiles(filePaths, methodFile) {
     }
 }
 #HotIf  ; Clear the context
-return
