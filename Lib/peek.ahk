@@ -48,9 +48,7 @@ OpenSelectedFilesInZen(*) {
 
         openedFile := false
         for item in selected {
-            path := item.Path
-            attributes := FileExist(path)
-            if attributes && !InStr(attributes, "D") {
+            if FileExist(path := item.Path) {
                 Run('"' zenPath '" "' FilePathToUrl(path) '"')
                 openedFile := true
             }
