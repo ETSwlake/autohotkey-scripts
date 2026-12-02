@@ -37,7 +37,7 @@ GetFileExtension(filePath) {
 }
 
 IsImageFile(ext) {
-    return (ext ~= "i)^(jpg|jpeg|png|gif|bmp|tiff|webp|svg)$")
+    return (ext ~= "i)^(jpg|jpeg|png|gif|bmp|tiff|webp|svg|heic)$")
 }
 
 ProcessFiles(filePaths, methodFile) {
