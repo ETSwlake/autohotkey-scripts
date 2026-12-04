@@ -1,40 +1,17 @@
 #Requires AutoHotkey v2.0
 #Include <explorerTools>
 
-zenPath := FindZenBrowser()
-if zenPath {
+peekapp := "zen.exe"
+peekdir := "Zen Browser"
+
+peekPath := FindExecPath(peekapp, peekdir)
+if peekPath {
     HotIf((*) => WinActive("ahk_class CabinetWClass") || WinActive("ahk_class ExploreWClass"))
-    Hotkey("^Space", OpenSelectedFilesInZen)
+    Hotkey("^Space", OpenPeek)
     HotIf()
 }
 
-FindZenBrowser() {
-    paths := [
-        A_AppData "\Programs\Zen Browser\zen.exe",
-        A_ProgramFiles "\Zen Browser\zen.exe"
-    ]
-
-    programFilesX86 := EnvGet("ProgramFiles(x86)")
-    if programFilesX86
-        paths.Push(programFilesX86 "\Zen Browser\zen.exe")
-
-    appPathKeys := [
-        "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\App Paths\zen.exe",
-        "HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\App Paths\zen.exe",
-        "HKEY_LOCAL_MACHINE\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths\zen.exe"
-    ]
-    for key in appPathKeys {
-        try paths.Push(RegRead(key))
-    }
-
-    for path in paths {
-        if FileExist(path)
-            return path
-    }
-    return ""
-}
-
-OpenSelectedFilesInZen(*) {
+OpenPeek(*) {
     if (selected := GetExplorerSelection()) {
         if selected.Count > 1 {
             ToolTip("Select one file at a time")
@@ -43,30 +20,30 @@ OpenSelectedFilesInZen(*) {
         }
 
         existingWindows := Map()
-        for hwnd in WinGetList("ahk_exe zen.exe")
+        for hwnd in WinGetList("ahk_exe" peekapp)
             existingWindows[hwnd] := true
 
         openedFile := false
         for item in selected {
             if FileExist(path := item.Path) {
-                Run('"' zenPath '" "' FilePathToUrl(path) '"')
+                Run('"' peekPath '" "' FilePathToUrl(path) '"')
                 openedFile := true
             }
         }
 
         if openedFile
-            ActivateNewZenWindow(existingWindows)
+            FocusPeek(existingWindows)
     } else {
         ToolTip("No files selected")
         SetTimer () => ToolTip(), -3000
     }
 }
 
-ActivateNewZenWindow(existingWindows, deadline := 0) {
+FocusPeek(existingWindows, deadline := 0) {
     if !deadline
         deadline := A_TickCount + 5000
 
-    for hwnd in WinGetList("ahk_exe zen.exe") {
+    for hwnd in WinGetList("ahk_exe" peekapp) {
         if !existingWindows.Has(hwnd) {
             WinActivate("ahk_id " hwnd)
             return
@@ -74,5 +51,5 @@ ActivateNewZenWindow(existingWindows, deadline := 0) {
     }
 
     if A_TickCount < deadline
-        SetTimer(() => ActivateNewZenWindow(existingWindows, deadline), -100)
+        SetTimer(() => FocusPeek(existingWindows, deadline), -100)
 }

@@ -55,3 +55,32 @@ FilePathToUrl(path) {
         throw OSError(result)
     return StrGet(urlBuffer, "UTF-16")
 }
+
+FindExecPath(app, parent) {
+    paths := [
+        A_AppData parent "\" app,
+        A_AppData "\Programs\" parent "\" app,
+        EnvGet("LocalAppData") parent "\" app,
+        EnvGet("LocalAppData") "\Programs\" parent "\" app,
+        A_ProgramFiles "\" parent "\" app
+    ]
+
+    programFilesX86 := EnvGet("ProgramFiles(x86)")
+    if programFilesX86
+        paths.Push(programFilesX86 "\" parent "\" app)
+
+    appPathKeys := [
+        "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\App Paths\" app,
+        "HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\App Paths\" app,
+        "HKEY_LOCAL_MACHINE\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths\" app
+    ]
+    for key in appPathKeys {
+        try paths.Push(RegRead(key))
+    }
+
+    for path in paths {
+        if FileExist(path)
+            return path
+    }
+    return ""
+}
